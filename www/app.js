@@ -2063,6 +2063,15 @@ document.getElementById("btnTheme").onclick = () => {
 
 /* ===================== App-Update über GitHub ===================== */
 const REPO = "Djlover007/Fox-Stanze";
+// Updates kommen aus dem öffentlichen Download-Repo; das Quell-Repo zählt nur, solange es öffentlich ist
+const UPDATE_REPOS = ["Djlover007/Fox-Stanze-Downloads", REPO];
+async function latestRelease(repo, signal){
+  try{
+    const r = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, {headers:{Accept:"application/vnd.github+json"}, signal});
+    return r.ok ? await r.json() : null;
+  }catch(e){ return null; }
+}
+const relNum = j => { const m = String(j.tag_name||"").match(/(\d+)\s*$/); return m ? parseInt(m[1],10) : 0; };
 let appVer = null, upd = null, updListen = false;
 async function loadVer(){
   if(appVer || !NATIVE) return;
@@ -2075,10 +2084,10 @@ async function checkUpdate(manual){
   if(manual) toast("Suche nach Updates …");
   try{
     const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 12000);
-    const r = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, {headers:{Accept:"application/vnd.github+json"}, signal:ac.signal});
+    const list = (await Promise.all(UPDATE_REPOS.map(x => latestRelease(x, ac.signal)))).filter(x => x && x.tag_name);
     clearTimeout(tm);
-    if(!r.ok) throw new Error("GitHub " + r.status);
-    const j = await r.json(), m = String(j.tag_name||"").match(/(\d+)\s*$/), ver = m ? parseInt(m[1],10) : 0;
+    if(!list.length) throw new Error("kein Release auf GitHub gefunden");
+    const j = list.sort((a,b) => relNum(b) - relNum(a))[0], ver = relNum(j);
     const asset = (j.assets||[]).find(a => /\.apk$/i.test(a.name));
     if(!asset) throw new Error("keine APK im Release");
     DB.updChecked = Date.now(); save();

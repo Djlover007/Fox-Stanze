@@ -12,6 +12,10 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      # Öffentliches Download-Repo für Updates (das Quell-Repo wird privat)
+      DOWNLOADS_REPO: Djlover007/Fox-Stanze-Downloads
+      HAS_DOWNLOADS_TOKEN: ${{ secrets.DOWNLOADS_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -74,6 +78,22 @@ jobs:
         with:
           tag_name: v${{ github.run_number }}
           name: Fox Stanze ${{ github.run_number }}
+          files: Fox-Stanze.apk
+          body_path: notes.txt
+
+      - name: Hinweis Download-Repo
+        if: env.HAS_DOWNLOADS_TOKEN != 'true'
+        run: echo "::warning::Secret DOWNLOADS_TOKEN fehlt – Update nur im Quell-Repo veröffentlicht, nicht in $DOWNLOADS_REPO."
+
+      - name: Release im öffentlichen Download-Repo
+        if: env.HAS_DOWNLOADS_TOKEN == 'true'
+        uses: softprops/action-gh-release@v3
+        with:
+          repository: ${{ env.DOWNLOADS_REPO }}
+          token: ${{ secrets.DOWNLOADS_TOKEN }}
+          tag_name: v${{ github.run_number }}
+          name: Fox Stanze ${{ github.run_number }}
+          make_latest: true
           files: Fox-Stanze.apk
           body_path: notes.txt
 

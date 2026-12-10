@@ -26,3 +26,6 @@ Alle Daten bleiben auf dem Handy. Über ⋯ gibt es Export und Sicherung.
 
 ## APK
 Jeder Push baut automatisch eine neue APK → **Releases** → `Fox-Stanze.apk`.
+Updates holt sich die App aus dem öffentlichen Repo
+[Fox-Stanze-Downloads](https://github.com/Djlover007/Fox-Stanze-Downloads/releases/latest)
+(Secret `DOWNLOADS_TOKEN` nötig), damit dieses Repo privat sein kann.
